@@ -4,6 +4,7 @@ Shared pytest configuration and fixtures.
 """
 import pytest
 import requests
+import redis as redis_client
 
 BASE = "http://localhost:8000"
 
@@ -24,3 +25,11 @@ def check_api_running():
             "   Run: docker compose up -d  before running tests",
             returncode=1
         )
+
+@pytest.fixture(autouse=True)
+def flush_redis_between_tests():
+    """Flush Redis before and after each test to prevent state contamination."""
+    r = redis_client.Redis(host="localhost", port=6379, decode_responses=True)
+    r.flushdb()
+    yield
+    r.flushdb()
